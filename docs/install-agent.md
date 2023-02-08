@@ -372,6 +372,27 @@ Run `actuated-cli runners YOUR_ORG` to check that the agent is online. It can ta
 
     Once you've run our test build, you need to run the steps for systemd mentioned above.
 
+## Upgrade the Linux agent
+
+To manually upgrade the agent to the latest version, run this on the server where it is installed:
+
+```bash
+sudo agent upgrade
+```
+
+The upgrade command replaces the installed binary. After it succeeds, restart the service to run the new version. Choose a quiet period when jobs have finished:
+
+```bash
+sudo systemctl restart actuated
+```
+
+Check the service and its recent logs:
+
+```bash
+sudo systemctl status actuated
+sudo journalctl -u actuated --since '5 minutes ago' --no-pager
+```
+
 ## Next steps
 
 You can now start your first build and see it run on your actuated agent.
