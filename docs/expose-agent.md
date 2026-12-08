@@ -114,7 +114,7 @@ You will need an Actuated licence and Account API Token, plus an inlets Cloud in
     sudo journalctl -u actuated-tunnel -n 30 --no-pager
     ```
 
-5. Review the [installer's storage configuration](install-agent.md#auto-enrollment) and [prepare its root-readable settings file](install-agent.md#installer-settings) with your Actuated licence and Account API Token. Add the tunnel's public hostname to that file:
+5. Review the [installer's storage configuration](install-agent.md#storage-configuration) and [prepare its root-readable settings file](install-agent.md#installer-settings) with your Actuated licence and Account API Token. Add the tunnel's public hostname to that file:
 
     ```bash
     SAN='agent1.example.com'

@@ -57,7 +57,7 @@ HOME='/root'
 
 For automated provisioning, create this root-owned file with mode `0600` through your provisioning system before running the installer. Additional settings below can be added to the same file.
 
-Review the storage configuration below before running the installer. For a host with a public IP address, leave `SAN` unset to detect its public IP:
+Review the [storage configuration](#storage-configuration) before running the installer. For a host with a public IP address, leave `SAN` unset to detect its public IP:
 
 ```bash
 curl -LSsf https://get.actuated.com | sudo bash -c '
@@ -86,7 +86,7 @@ Additional configuration:
 * `LABELS` - apply a comma-separated list of labels to the agent, e.g. `gce` or `gce,ssd` or `gce,ssd,r1` then if you have a second machine later, you could label it `gce,ssh,r2` and target to either `r1` or `r2` in the `runs-on:` label later on like `runs-on: [actuated-2cpu-8gb, r2]`
 * `SAN` - the IP address or hostname used for the agent's certificate and registered HTTPS endpoint. For a TCP tunnel, set this to its public hostname or IP address, e.g. `SAN="agent1.example.com"`. An inlets-cloud Ingress tunnel requires its attached hostname. For a directly reachable host, leave it unset to detect the public IP, or supply the address explicitly.
 
-Storage configuration:
+### Storage configuration
 
 * `VM_DEV` - a disk or partition to use for VM storage - leave blank for to autodetect a spare disk. If no disk is found, a loopback file will be used. If the wrong disk is being detected, you may need to wipe any existing filesystem signatures first with `wipefs -a /dev/sdX`. Or, just specify the `VM_DEV` variable manually after having logged in and run `lsblk`.
 
