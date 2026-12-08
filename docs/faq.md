@@ -4,27 +4,56 @@
 
 Actuated has three main parts:
 
-1. an agent which knows how to run VMs, you install this on your hosts
-2. a VM image and Kernel that we build which has everything required for Docker, KinD and K3s
-3. a multi-tenant control plane that we host, which tells your agents to start VMs and register a runner on your GitHub organisation
+1. An agent installed on your Linux server or Apple Silicon Mac, which launches a fresh VM for each job.
+2. A base image for the job VMs. Actuated supplies the Linux images; you prepare the macOS image using the agent's base-image tools.
+3. A multi-tenant control plane operated by OpenFaaS Ltd, which schedules jobs and registers single-use runners with your GitHub organisation.
 
-The multi-tenant control plane is run and operated by OpenFaaS Ltd as a SaaS.
+Each VM runs one job and is removed afterwards. Linux jobs use microVMs; macOS jobs use Apple's Virtualization framework.
 
 ![Conceptual flow of starting up a new ephemeral runner](images/conceptual.png)
 
-> The conceptual overview showing how a MicroVM is requested by the control plane.
+> The Linux microVM lifecycle: the control plane requests a single-use runner on your server.
 
-MicroVMs are only started when needed, and are registered with GitHub by the official GitHub Actions runner, using a short-lived registration token. The token is been encrypted with the public key of the agent. This ensures no other agent could use the token to bootstrap a token to the wrong organisation.
+The official GitHub Actions runner registers using a short-lived registration token. The control plane encrypts that token with the intended agent's public key before sending it to the agent.
 
 Learn more: [Self-hosted GitHub Actions API](https://docs.github.com/en/rest/actions/self-hosted-runners#create-a-registration-token-for-an-organization)
 
+## Is Windows or macOS supported?
+
+For GitHub Actions, Actuated supports both Linux and macOS runners:
+
+| Job OS | Host | Base image |
+| --- | --- | --- |
+| Linux, x86_64 or Arm64 | A Linux host with KVM, including compatible VMs with nested virtualisation | Supplied and maintained by Actuated |
+| macOS, Arm64 | An Apple Silicon Mac running macOS | Prepared by you using Actuated's base-image tools |
+
+Windows runners and Intel Mac hosts are not supported. GitLab CI uses Linux runners.
+
+Start with [Install the Linux Agent](install-agent.md) or [Install the macOS Agent](install-macos-agent.md).
+
+## What do I need to prepare for macOS?
+
+macOS is supported, with a different setup process from Linux:
+
+* Use an Apple Silicon Mac with at least 16 GB RAM and enough free storage for the base image and disposable job VMs.
+* [Prepare a base image](prepare-macos-base.md) from Apple's restore image. Actuated's tools can automate Setup Assistant and install the guest agent, Command Line Tools, and GitHub Actions runner.
+* If your jobs need the full Xcode application or additional platform SDKs, [prepare an Xcode image](prepare-macos-base.md#add-xcode-into-the-base-image) and select it when installing the service. The default base includes Command Line Tools, not full Xcode. Each host uses one selected base image; jobs cannot choose another image through their runner label.
+* Run the agent as a regular macOS user. The user's login keychain must be unlocked to start macOS VMs. For unattended recovery after reboot, the host needs automatic login, which FileVault prevents. With FileVault enabled, an operator must unlock the Mac and log in after a reboot. Review the [service setup and recovery requirements](install-macos-agent.md#5-install-the-service) before choosing a host.
+
+Keep the host agent and base image current. The [installation guide](install-macos-agent.md#keep-the-agent-and-base-image-current) covers scheduled runner updates and updating the guest agent in an existing base image after a host-agent upgrade.
+
+## How many macOS jobs can run on one Mac?
+
+The macOS agent supports at most **two concurrent macOS job VMs per Mac**, subject to available CPU and RAM. Additional jobs wait for capacity. A larger Mac gives each job more resources; it does not increase this two-VM limit. Add Macs if you need more parallel macOS jobs.
+
 ## Glossary
 
-* `MicroVM` - a lightweight, single-use VM that is created by the Actuated Agent, and is destroyed after the build is complete. Common examples include [firecracker by AWS](https://firecracker-microvm.github.io/) and [Cloud Hypervisor](https://github.com/cloud-hypervisor/cloud-hypervisor)
+* `VM` - a virtual machine used for one job, then removed. Linux jobs use microVMs; macOS jobs use macOS VMs on Apple Silicon.
+* `MicroVM` - a lightweight Linux VM that is created by the Actuated Agent, and is destroyed after the build is complete. Common examples include [firecracker by AWS](https://firecracker-microvm.github.io/) and [Cloud Hypervisor](https://github.com/cloud-hypervisor/cloud-hypervisor)
 * `Guest Kernel` - a Linux kernel that is used together with a Root filesystem to boot a MicroVM and run your CI workloads
-* `Root filesystem` - an immutable image maintained by the actuated team containing all necessary software to perform a build
-* `Actuated` ('Control Plane') - a multi-tenant SaaS run by the actuated team responsible for scheduling MicroVMs to the Actuated Agent 
-* `Actuated Agent` - the software component installed on your Server which runs a MicroVM when instructed by Actuated
+* `Root filesystem` - the Linux guest image maintained by Actuated. macOS jobs use the base image prepared on the Mac instead.
+* `Actuated` ('Control Plane') - a multi-tenant SaaS run by the actuated team responsible for scheduling job VMs to the Actuated Agent
+* `Actuated Agent` - the software component installed on your Server which runs a job VM when instructed by Actuated
 * `Actuated Server` ('Server') - a server on which the Actuated Agent has been installed, where your builds will execute.
 
 ## How does actuated compare to a self-hosted runner?
@@ -73,9 +102,9 @@ For an example of what this would look like, see the [inletsctl project README](
 
 ## What kind of machines do I need for the agent?
 
-You'll need either: a bare-metal host (your own machine, Hetzner Dedicated, etc), or a VM that supports nested virtualisation such as those provided by OpenStack, GCP, DigitalOcean, Azure, or VMware.
+For Linux jobs, use a bare-metal Linux host or a VM with KVM and nested virtualisation. See [Provision a Server](provision-server.md).
 
-See also: [Provision a Server section](/provision-server)
+For macOS jobs, use an Apple Silicon Mac running macOS. Check the [macOS host requirements](install-macos-agent.md#1-prepare-the-host), including RAM, storage, and the service user's login requirements.
 
 ## When will Jenkins, GitLab CI, BitBucket Pipeline Runners, Drone or Azure DevOps be supported?
 
@@ -128,9 +157,11 @@ Actuated fixes the isolation problem, and prevents side-effects between builds. 
 
 ## Can I use the containers feature of GitHub Actions?
 
-Yes, it is supported, however it is not required, and may make it harder to debug your builds. We prefer and recommend running on the host directly, which gives better performance and a simpler experience. Common software and packages are already within the root filesystem, and can be added with `setup-X` actions, or `arkade get` or `arkade system install`.
+For Linux jobs, yes. It is not required, and may make it harder to debug your builds. We prefer and recommend running on the host directly, which gives better performance and a simpler experience. Common software and packages are already within the root filesystem, and can be added with `setup-X` actions, or `arkade get` or `arkade system install`.
 
 GitHub Action's [Running jobs in a container](https://docs.github.com/en/actions/using-jobs/running-jobs-in-a-container) feature is supported, as is Docker, Buildx, Kubernetes, KinD, K3s, eBPF, etc.
+
+On macOS, use native steps and actions that support macOS. GitHub's Docker container actions, job containers (`container:`), and service containers (`services:`) [require a Linux runner](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/run-jobs-in-a-container).
 
 Example of running commands with the `docker.io/node:latest` image.
 
@@ -187,11 +218,20 @@ Depending on your provider, you may also be able to hibernate or suspend servers
 
 ## What do I need to change in my workflows to use actuated?
 
-The changes to your workflow YAML file are minimal.
+Set `runs-on` to the label for the job's operating system, architecture, CPU, and RAM:
 
-Just set `runs-on` to the actuated label plus the amount of CPUs and RAM you'd like. The order is fixed, but the values for vCPU/RAM are flexible and can be set as required.
+```yaml
+# Linux on Intel or AMD
+runs-on: actuated-4cpu-16gb
 
-You can set something like: `runs-on: actuated-4cpu-16gb` or `runs-on: actuated-arm64-8cpu-32gb`.
+# Linux on Arm64
+runs-on: actuated-arm64-4cpu-16gb
+
+# macOS on Apple Silicon
+runs-on: actuated-macos-arm64-4cpu-8gb
+```
+
+These are alternative labels for separate jobs. Your actions and build tools must support the selected OS. For macOS, prepare the host's base image with the tools and Xcode version your jobs require; changing `runs-on` does not install them.
 
 ## Is 64-bit Arm supported?
 
@@ -199,24 +239,17 @@ Yes, actuated is built to run on both Intel/AMD and 64-bit Arm hosts, check your
 
 ## What's in the VM image and how is it built?
 
-The VM image contains similar software to the hosted runner image: `ubuntu-latest` offered by GitHub. Unfortunately, GitHub does not publish this image, so we've done our best through user-testing to reconstruct it, including all the Kernel modules required to run Kubernetes and Docker.
+Actuated builds and publishes Linux images with the GitHub Actions runner, common build tools, and support for Docker and Kubernetes. The current agent defaults to Ubuntu 26.04 on x86_64 and Arm64. Existing agents can use an older or explicitly selected image; check your agent's configuration when upgrading.
 
-The image is built automatically using GitHub Actions and is available on a container registry.
-
-The primary guest OS version is Ubuntu 22.04. Ubuntu 20.04 is available on request.
+For macOS, you [prepare the base image](prepare-macos-base.md) from Apple's restore image, then add the tools and optional Xcode installation your builds need. Actuated does not distribute a macOS image. The agent creates a disposable clone of your selected base for each job.
 
 ## What Kernel version is being used?
 
-The Firecracker team [provides guest configurations](https://github.com/firecracker-microvm/firecracker/tree/master/resources/guest_configs). These may not LTS, or the latest version available, however they are fully functional for CI/CD use-cases and are known to work with Firecracker.
+For Linux microVMs, the Firecracker team [provides guest configurations](https://github.com/firecracker-microvm/firecracker/tree/master/resources/guest_configs) which Actuated uses as a starting point.
 
-Stable Kernel version:
+Current Linux images use kernel 6.1.90 on x86_64 and Arm64. Older or custom images can use a different kernel; run `uname -r` in a job to check the image actually in use.
 
-* x86_64 - Linux Kernel 5.10.201
-* aarch64 - Linux Kernel 5.10.201
-
-Experimental Kernel version:
-
-* aarch64 - Linux Kernel 6.1.90
+These Linux kernel details do not apply to macOS job VMs, which run the macOS version in the selected base image.
 
 ### Where are the Kernel headers / includes?
 
@@ -224,7 +257,7 @@ Experimental Kernel version:
     The following command is only designed for off the shelf cloud image builds of Ubuntu server, and will not work on actuated.
 
     ```bash
-    apt-get install linux-headers-$(uname -r) 
+    apt-get install linux-headers-$(uname -r)
     ```
 
 For actuated, you'll need to take a different approach to build a DKMS or kmod module for your Kernel.
@@ -254,13 +287,9 @@ cat /tmp/config | grep "CONFIG_DEBUG_INFO_BTF"
 
 ## How easy is it to debug a runner?
 
-OpenSSH is pre-installed, but it will be inaccessible from your workstation by default.
+For Linux jobs, [connect over SSH](tasks/debug-ssh.md) to inspect the running job and its environment.
 
-To connect, you can use an [inlets tunnel](https://inlets.dev/), Wireguard VPN or Tailscale ephemeral token (remember: Tailscale is not free for your commercial use) to log into any agent.
-
-We also offer a SSH gateway in some of our tiers, tell us if this is important to you in your initial contact, or reach out to us via email if you're already a customer.
-
-See also: [Debug a GitHub Action with SSH](/tasks/debug-ssh)
+For macOS, use the GitHub workflow logs for build failures and the [macOS agent service commands](install-macos-agent.md#6-verify-the-installation) for host and service diagnostics. The Linux SSH debugging guide does not apply to macOS VMs.
 
 ## How can an actuated runner get IAM permissions for AWS?
 
@@ -356,17 +385,15 @@ What about Arm? According to our contacts at Ampere, the latest versions of Arm 
 
 ## Can I use a VM for an actuated server instead of bare-metal?
 
-If `/dev/kvm` is available within the VM, or the VM can be configured so that nested virtualisation is available, then you can use a VM as an actuated server. Any VMs that are launched for CI jobs will be launched with nested virtualisation, and will have some additional overheads compared to a bare-metal server.
+For Linux hosts, if `/dev/kvm` is available within the VM, or the VM can be configured so that nested virtualisation is available, then you can use a VM as an actuated server. Any VMs that are launched for CI jobs will be launched with nested virtualisation, and will have some additional overheads compared to a bare-metal server.
+
+For macOS jobs, use an Apple Silicon Mac running macOS as described in the [macOS installation guide](install-macos-agent.md).
 
 See also: [Provision a server](/provision-server)
 
-## Is Windows or MacOS supported?
-
-Linux is the only supported platform for actuated at this time on a AMD64 or 64-bit Arm architecture. We may consider other operating systems in the future, feel free to reach out to us.
-
 ## Is Actuated free and open-source?
 
-Actuated currently uses the [Firecracker project](https://github.com/firecracker-microvm/firecracker) to launch MicroVMs to isolate jobs during CI. Firecracker is an open source Virtual Machine Manager used by Amazon Web Services (AWS) to run serverless-style workloads for AWS Lambda.
+On Linux, Actuated uses the [Firecracker project](https://github.com/firecracker-microvm/firecracker) to launch MicroVMs to isolate jobs during CI. Firecracker is an open source Virtual Machine Manager used by Amazon Web Services (AWS) to run serverless-style workloads for AWS Lambda.
 
 Actuated is a commercial B2B product and service created and operated by OpenFaaS Ltd.
 
