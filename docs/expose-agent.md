@@ -1,6 +1,6 @@
 ## Expose the agent's API over HTTPS
 
-The actuated agent serves HTTP, and is accessed by the Actuated control plane.
+The Actuated control plane accesses the agent over HTTPS. With auto-enrolment, the installer obtains an Actuated-signed certificate and the agent serves HTTPS on port 443.
 
 We expect most of our customers to be using hosts with public IP addresses, and the combination of an API token plus TLS is a battle tested combination.
 
@@ -8,9 +8,9 @@ For anyone running with private hosts within a firewall, a private peering optio
 
 ## For a host on a public cloud
 
-If you're running the agent on a host with a public IP, you can use the built-in TLS mechanism in the actuated agent to receive a certificate from Let's Encrypt, valid for 90 days. The certificate will be renewed by the actuated agent, so there are no additional administration tasks required.
+For [auto-enrolment](install-agent.md#auto-enrollment), allow inbound TCP ports 80 and 443 and run the installer. It verifies a certificate request on port 80, obtains an Actuated-signed certificate, and starts the agent on port 443.
 
-The installation will automatically configure the below settings. They are included just for reference, so you can understand what's involved or tweak the settings if necessary.
+For manual enrolment, you can use the built-in TLS mechanism to receive a certificate from Let's Encrypt, valid for 90 days. The certificate will be renewed by the Actuated agent. The following settings describe this manual option.
 
 ![Accessing the agent's endpoint built-in TLS and Let's Encrypt](images/builtin-tls.png)
 > Pictured: Accessing the agent's endpoint built-in TLS and Let's Encrypt
@@ -57,7 +57,91 @@ This option is built-into the actuated agent, and requires no additional setup, 
 
 ## Private hosts - behind NAT or at the office
 
-The default way to configure a server for actuated, is to have its HTTPS endpoint available on the public Internet. A quick and easy way to do that is with our inlets network tunnel tool. This works by creating a VM with a public IP address, then connecting a client from your private network to the VM. Then the port on the private machine becomes available on the public VM for the Actuated control-plane to access as required.
+Use a TCP tunnel that passes through ports 80 and 443 such as an [inlets-pro self-hosted TCP tunnel](https://docs.inlets.dev/tutorial/automated-tcp-server/) or an [inlets-cloud Ingress tunnel](https://cloud.inlets.dev/). The tunnel client makes an outbound connection from your private network, so no inbound port forwarding is required on your router.
+
+### Auto enrolment with a TCP tunnel
+
+The following example uses an inlets-cloud Ingress tunnel.
+
+You will need an Actuated licence and Account API Token, plus an inlets Cloud ingress tunnel with a public hostname such as `agent1.example.com`. If the Actuated team supplies the tunnel, use the hostname, uplink URL, and tunnel token provided to you. Otherwise, [create an Ingress tunnel in inlets Cloud](https://docs.inlets.dev/cloud/cli/#create-an-ingress-tunnel), using a registered and verified custom domain.
+
+1. Configure the hostname's DNS records as directed by inlets Cloud. Use the **Ingress** tunnel type, which forwards TCP ports 80 and 443, and leave Proxy Protocol disabled.
+
+2. Install the uplink client on the server that will run the Actuated agent:
+
+    ```bash
+    curl -sLS https://get.arkade.dev | sudo sh
+    arkade get inlets-pro
+    sudo install -m 0755 "$HOME/.arkade/bin/inlets-pro" /usr/local/bin/inlets-pro
+    ```
+
+3. Save the tunnel token in a file. Paste the supplied token into the editor, then save and close it:
+
+    ```bash
+    sudo install -d -m 0700 /etc/inlets
+    sudoedit /etc/inlets/actuated-token
+    sudo chmod 0600 /etc/inlets/actuated-token
+    ```
+
+    This is the inlets tunnel token. The Actuated Account API Token is used separately by the installer.
+
+4. Create `/etc/systemd/system/actuated-tunnel.service` with the following contents, replacing the `--url` value with your tunnel's supplied uplink URL:
+
+    ```ini
+    [Unit]
+    Description=Actuated inlets Cloud tunnel
+    Wants=network-online.target
+    After=network-online.target
+
+    [Service]
+    ExecStart=/usr/local/bin/inlets-pro uplink client \
+      --url=wss://REGION.uplink.inlets.dev/ACCOUNT/TUNNEL \
+      --token-file=/etc/inlets/actuated-token \
+      --upstream=80=127.0.0.1:80 \
+      --upstream=443=127.0.0.1:443
+    Restart=always
+    RestartSec=5
+
+    [Install]
+    WantedBy=multi-user.target
+    ```
+
+    Enable and start the tunnel, then check that it is connected before installing Actuated:
+
+    ```bash
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now actuated-tunnel
+    sudo journalctl -u actuated-tunnel -n 30 --no-pager
+    ```
+
+5. Review the [installer's storage configuration](install-agent.md#storage-configuration) and [prepare its root-readable settings file](install-agent.md#installer-settings) with your Actuated licence and Account API Token. Add the tunnel's public hostname to that file:
+
+    ```bash
+    SAN='agent1.example.com'
+    ```
+
+    Run the installer using the protected settings:
+
+    ```bash
+    curl -LSsf https://get.actuated.com | sudo bash -c '
+      set -ea
+      . /root/actuated-install.env
+      set +a
+      exec bash -
+    '
+    ```
+
+    Remove `/root/actuated-install.env` after installation succeeds.
+
+    Set `SAN` to the hostname attached to the ingress tunnel, without `https://` or a port. This hostname is used for the certificate and the agent's registered endpoint, `https://agent1.example.com`. The shared inlets Cloud IP address or the private host's outbound Internet IP will not identify your tunnel.
+
+    The installer obtains the certificate, auto-enrols the agent, and installs and starts its systemd service. The agent will appear in the Actuated Dashboard and in `actuated-cli runners`.
+
+Port 80 must reach the private host during certificate issuance: the installer starts a temporary HTTP challenge server there for the control plane to verify. Port 443 passes TLS through to the agent using its Actuated-signed certificate. Keep both ports forwarded so certificate requests can be verified again when needed.
+
+### HTTP tunnels for manual enrolment
+
+For manual enrolment, you can also use an inlets HTTP tunnel that terminates TLS on a tunnel server and forwards HTTP to the agent on port 8081. The following instructions describe this option.
 
 An [IP allow-list](https://inlets.dev/blog/2021/10/15/allow-lists.html) can also be configured with the egress IP address of the Actuated control-plane. We will provide the egress IP address upon request to customers.
 

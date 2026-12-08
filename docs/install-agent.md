@@ -26,40 +26,67 @@ If you missed it in the "Provision a Server" page, we recommend you use Ubuntu 2
 
 ## Auto Enrollment
 
-!!! info "New! Automated agent installation in preview"
-
-    As of Oct 2023, there's a new and automated onboarding experience for Actuated's Agent.
-
-    This is a significant improvement over the previous manual installation process, making it easier and faster to get started with Actuated.
-
-    We're running the Auto Enrollment in parallel with the manual process (see next section) while we gather feedback from users.
-
 You'll need to obtain an *Account API Token* to install your agents using this approach.
 
-Enter the following into cloud-init/userdata or run it manually on the server after connecting with SSH:
+The token must permit the GitHub owners whose repositories will use the agent. Its owner list is copied into the agent's enrolment record. If that list changes, re-enrol the agent to update its permitted owners.
+
+Choose how the Actuated control plane will reach your agent:
+
+* For a host with a public IP address, allow inbound TCP ports 80 and 443, then run the installer below.
+* For a host behind NAT or a firewall, [connect a TCP tunnel that passes through ports 80 and 443](expose-agent.md#auto-enrolment-with-a-tcp-tunnel) before running the installer, and set `SAN` to the tunnel's public hostname or IP address.
+
+The installer obtains an Actuated-signed TLS certificate, enrols the agent automatically, and installs its systemd service. Port 80 is used to verify the certificate request, and port 443 carries HTTPS requests to the agent.
+
+### Installer settings
+
+Keep the licence and Account API Token in a root-readable settings file. This avoids putting their values in shell history or `sudo` command arguments.
 
 ```bash
-#!/bin/bash
+sudo touch /root/actuated-install.env
+sudo chmod 0600 /root/actuated-install.env
+sudoedit /root/actuated-install.env
+```
 
-curl -LSsf https://get.actuated.com | LICENSE="" \
-  TOKEN="" \
-  HOME="/root" sudo -E bash -
+Save the following contents, replacing the placeholders inside the editor:
+
+```bash
+LICENSE='<Actuated licence>'
+TOKEN='<Account API token>'
+HOME='/root'
+```
+
+For automated provisioning, create this root-owned file with mode `0600` through your provisioning system before running the installer. Additional settings below can be added to the same file.
+
+Review the [storage configuration](#storage-configuration) before running the installer. For a host with a public IP address, leave `SAN` unset to detect its public IP:
+
+```bash
+curl -LSsf https://get.actuated.com | sudo bash -c '
+  set -ea
+  . /root/actuated-install.env
+  set +a
+  exec bash -
+'
+```
+
+The root shell reads and exports the settings before starting the installer, so `sudo -E` is not needed. After a successful installation, remove the temporary settings file:
+
+```bash
+sudo rm /root/actuated-install.env
 ```
 
 Minimum configuration:
 
 * `TOKEN` - your Account API Token - reach out to us and we'll generate one for you
 * `LICENSE` - the key you received when you [purchased an actuated subscription](https://actuated.com/pricing)
-cache layers pulled anonymously
-* `HOME` - Generally, set this if using cloud-init/userdata because `HOME` is usually unset. Otherwise leave it blank and the script will use the current user's home directory.
+* `HOME` - use `/root` for the root-run installer above, including when provisioning with cloud-init/userdata.
 
 Additional configuration:
 
-* `DOCKER_USERNAME` and `DOCKER_PASSWORD` - your Docker Hub credentials for the pull-through cache. [Create a token here](https://docs.docker.com/security/access-tokens/) or leave empty to 
+* `DOCKER_USERNAME` and `DOCKER_PASSWORD` - your Docker Hub credentials for the pull-through cache. [Create a token here](https://docs.docker.com/security/access-tokens/) or leave empty to cache layers pulled anonymously.
 * `LABELS` - apply a comma-separated list of labels to the agent, e.g. `gce` or `gce,ssd` or `gce,ssd,r1` then if you have a second machine later, you could label it `gce,ssh,r2` and target to either `r1` or `r2` in the `runs-on:` label later on like `runs-on: [actuated-2cpu-8gb, r2]`
-* `SAN` - use this option if autodetecting the host's IP address is not working properly, add `SAN=$(curl -sfSL https://checkip.amazonaws.com)` as an extra environment variable
+* `SAN` - the IP address or hostname used for the agent's certificate and registered HTTPS endpoint. For a TCP tunnel, set this to its public hostname or IP address, e.g. `SAN="agent1.example.com"`. An inlets-cloud Ingress tunnel requires its attached hostname. For a directly reachable host, leave it unset to detect the public IP, or supply the address explicitly.
 
-Storage configuration:
+### Storage configuration
 
 * `VM_DEV` - a disk or partition to use for VM storage - leave blank for to autodetect a spare disk. If no disk is found, a loopback file will be used. If the wrong disk is being detected, you may need to wipe any existing filesystem signatures first with `wipefs -a /dev/sdX`. Or, just specify the `VM_DEV` variable manually after having logged in and run `lsblk`.
 
@@ -71,6 +98,31 @@ Notes on Autoenrolled Agent lifecycle:
 * Any Autoenrolled agent that has been offline for 15 minutes will be removed automatically.
 
 The Actuated Dashboard has instructions for installing the CLI.
+
+### Private hosts with a TCP tunnel
+
+Use a TCP tunnel that passes through ports 80 and 443 such as an [inlets-pro self-hosted TCP tunnel](https://docs.inlets.dev/tutorial/automated-tcp-server/) or an [inlets-cloud Ingress tunnel](https://cloud.inlets.dev/). Connect the tunnel before installing the agent. The [tunnel setup example](expose-agent.md#auto-enrolment-with-a-tcp-tunnel) uses inlets-cloud Ingress, including DNS and a persistent uplink client service.
+
+Once the tunnel is connected, [prepare the installer settings file](#installer-settings) with your licence and Account API Token. Add the tunnel's public hostname or IP address as `SAN` inside that file:
+
+```bash
+SAN='agent1.example.com'
+```
+
+Run the installer using the protected settings:
+
+```bash
+curl -LSsf https://get.actuated.com | sudo bash -c '
+  set -ea
+  . /root/actuated-install.env
+  set +a
+  exec bash -
+'
+```
+
+Remove `/root/actuated-install.env` after installation succeeds.
+
+Use the public hostname or IP address of your tunnel, without `https://` or a port. For inlets-cloud Ingress, use the hostname attached to the tunnel. The control plane will register the agent at `https://agent1.example.com` in this example. TLS terminates on the agent using its Actuated-signed certificate; certificate issuance and enrolment are automatic.
 
 ## Manual Enrollment
 
@@ -232,7 +284,7 @@ The Actuated Dashboard has instructions for installing the CLI.
 
     === "Run the agent from a private network"
 
-        For an Actuated Agent behind an [inlets tunnel](https://inlets.dev), do not include the `--letsencrypt-*` flags, and instead add `--listen-addr "127.0.0.1:"`. See [expose the agent with HTTPS](/expose-agent/) for instructions on how the setup inlets.
+        For manual enrolment using an [inlets HTTP tunnel](expose-agent.md#http-tunnels-for-manual-enrolment), do not include the `--letsencrypt-*` flags, and instead add `--listen-addr "127.0.0.1:"`. For auto-enrolment, use the [TCP pass-through option](#private-hosts-with-a-tcp-tunnel) above.
 
         The easiest way to configure everything is to run as root. The --user flag can be used to run under a custom user account, however sudo access is still required for actuated
 
