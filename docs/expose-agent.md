@@ -114,14 +114,24 @@ You will need an Actuated licence and Account API Token, plus an inlets Cloud in
     sudo journalctl -u actuated-tunnel -n 30 --no-pager
     ```
 
-5. Review the [installer's storage configuration](install-agent.md#auto-enrollment), then run it with the tunnel's public hostname as `SAN`:
+5. Review the [installer's storage configuration](install-agent.md#auto-enrollment) and [prepare its root-readable settings file](install-agent.md#installer-settings) with your Actuated licence and Account API Token. Add the tunnel's public hostname to that file:
 
     ```bash
-    curl -LSsf https://get.actuated.com | sudo LICENSE="<Actuated licence>" \
-      TOKEN="<Account API token>" \
-      SAN="agent1.example.com" \
-      HOME="/root" bash -
+    SAN='agent1.example.com'
     ```
+
+    Run the installer using the protected settings:
+
+    ```bash
+    curl -LSsf https://get.actuated.com | sudo bash -c '
+      set -ea
+      . /root/actuated-install.env
+      set +a
+      exec bash -
+    '
+    ```
+
+    Remove `/root/actuated-install.env` after installation succeeds.
 
     Set `SAN` to the hostname attached to the ingress tunnel, without `https://` or a port. This hostname is used for the certificate and the agent's registered endpoint, `https://agent1.example.com`. The shared inlets Cloud IP address or the private host's outbound Internet IP will not identify your tunnel.
 
