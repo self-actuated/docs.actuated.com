@@ -367,13 +367,13 @@ If you only needed to run Arm builds from 9-5pm, you could absolutely delete the
 
 ## Is there GPU support?
 
-Yes, both for GitHub and GitLab CI.
+GPU passthrough is available for Linux jobs on supported hosts, for both GitHub Actions and GitLab CI. The guide below covers this Linux setup.
 
 See also: [Accelerate GitHub Actions with dedicated GPUs](https://actuated.com/blog/gpus-for-github-actions)
 
 ## Can Virtual Machines be launched within a GitHub Action?
 
-It is possible to launch a Virtual Machine (VM) with KVM from within a Firecracker MicroVM.
+For Linux jobs, it is possible to launch a Virtual Machine (VM) with KVM from within a Firecracker MicroVM. These KVM examples do not apply to macOS job VMs.
 
 Use-cases may include: building and snapshotting VM images, running Packer, launching VirtualBox and Vagrant, accelerating the Android emulator, building packages for NixOS and other testing which requires KVM.
 
