@@ -32,10 +32,12 @@ The token must permit the GitHub owners whose repositories will use the agent. I
 
 Choose how the Actuated control plane will reach your agent:
 
-* For a host with a public IP address, allow inbound TCP ports 80 and 443, then run the installer below.
-* For a host behind NAT or a firewall, [connect a TCP tunnel that passes through ports 80 and 443](expose-agent.md#auto-enrolment-with-a-tcp-tunnel) before running the installer, and set `SAN` to the tunnel's public hostname or IP address.
+* For a host with a public IP address, allow inbound TCP ports 80 and 443.
+* For a host behind NAT or a firewall, use a tunnel and set `SAN` to its public hostname or IP address.
+    * For a [TCP pass-through tunnel](expose-agent.md#auto-enrolment-with-a-tcp-tunnel), forward ports 80 and 443.
+    * If the tunnel terminates TLS, set `EXTERNAL_TLS=true` and use the tunnel's public hostname for `SAN`.
 
-The installer obtains an Actuated-signed TLS certificate, enrols the agent automatically, and installs its systemd service. Port 80 is used to verify the certificate request, and port 443 carries HTTPS requests to the agent.
+Run the installer below to enrol the agent and install its systemd service. By default, the agent uses port 80 for certificate verification and port 443 for HTTPS.
 
 ### Installer settings
 
@@ -84,7 +86,8 @@ Additional configuration:
 
 * `DOCKER_USERNAME` and `DOCKER_PASSWORD` - your Docker Hub credentials for the pull-through cache. [Create a token here](https://docs.docker.com/security/access-tokens/) or leave empty to cache layers pulled anonymously.
 * `LABELS` - apply a comma-separated list of labels to the agent, e.g. `gce` or `gce,ssd` or `gce,ssd,r1` then if you have a second machine later, you could label it `gce,ssh,r2` and target to either `r1` or `r2` in the `runs-on:` label later on like `runs-on: [actuated-2cpu-8gb, r2]`
-* `SAN` - the IP address or hostname used for the agent's certificate and registered HTTPS endpoint. For a TCP tunnel, set this to its public hostname or IP address, e.g. `SAN="agent1.example.com"`. An inlets-cloud Ingress tunnel requires its attached hostname. For a directly reachable host, leave it unset to detect the public IP, or supply the address explicitly.
+* `SAN` - the IP address or hostname used for the agent's certificate and registered HTTPS endpoint. For a tunnel, set this to its public hostname or IP address, e.g. `SAN="agent1.example.com"`. An inlets-cloud Ingress tunnel requires its attached hostname. For a directly reachable host, leave it unset to detect the public IP, or supply the address explicitly.
+* `EXTERNAL_TLS=true` - use this when a local proxy such as [Tailscale Funnel](#using-tailscale-funnel) terminates TLS for the agent. The installer skips the certificate request, binds the agent to `127.0.0.1:8081` and registers the public hostname you specify in `SAN`.
 
 ### Storage configuration
 
@@ -123,6 +126,53 @@ curl -LSsf https://get.actuated.com | sudo bash -c '
 Remove `/root/actuated-install.env` after installation succeeds.
 
 Use the public hostname or IP address of your tunnel, without `https://` or a port. For inlets-cloud Ingress, use the hostname attached to the tunnel. The control plane will register the agent at `https://agent1.example.com` in this example. TLS terminates on the agent using its Actuated-signed certificate; certificate issuance and enrolment are automatic.
+
+### Using Tailscale Funnel
+
+[Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel) can be used to connect agents on private networks to Actuated. Tailscale sets up a secure, public address for each agent, so you don’t need to change your router settings.
+
+Before you start, make sure the machine that will run the Actuated agent is connected to your Tailscale network (tailnet). If it hasn't joined yet, [install Tailscale](https://tailscale.com/docs/install/linux), run `sudo tailscale up` and open the link it prints to sign in.
+
+Your tailnet must have MagicDNS and HTTPS certificates enabled. You may need a tailnet administrator to approve Funnel.
+
+Check that port 443 is free in both Tailscale Serve and Funnel on this machine. Enabling Funnel on a port used by Serve can make a private service public.
+
+Run this command on the agent host to print its Tailscale DNS name without the trailing dot:
+
+```bash
+tailscale status --json | python3 -c \
+  'import json, sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))'
+```
+
+[Prepare the installer settings file](#installer-settings) with your licence and Account API Token. Add these lines to the same file, replacing `agent1.example.ts.net` with the DNS name printed above:
+
+```bash
+EXTERNAL_TLS=true
+SAN='agent1.example.ts.net'
+```
+
+Run the installer using the protected settings:
+
+```bash
+curl -LSsf https://get.actuated.com | sudo bash -c '
+  set -ea
+  . /root/actuated-install.env
+  set +a
+  exec bash -
+'
+```
+
+Remove `/root/actuated-install.env` after installation succeeds.
+
+Forward public HTTPS requests to the agent listening on `127.0.0.1:8081`:
+
+```bash
+sudo tailscale funnel --bg 8081
+```
+
+If prompted, follow the link to enable Funnel. The agent API is now publicly accessible over HTTPS. Actuated uses the agent's token to authenticate requests.
+
+Run `actuated-cli runners YOUR_ORG` to check that the agent is online. It can take up to 10 minutes for the new DNS records to become available.
 
 ## Manual Enrollment
 
