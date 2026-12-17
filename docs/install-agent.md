@@ -58,6 +58,7 @@ Additional configuration:
 * `DOCKER_USERNAME` and `DOCKER_PASSWORD` - your Docker Hub credentials for the pull-through cache. [Create a token here](https://docs.docker.com/security/access-tokens/) or leave empty to 
 * `LABELS` - apply a comma-separated list of labels to the agent, e.g. `gce` or `gce,ssd` or `gce,ssd,r1` then if you have a second machine later, you could label it `gce,ssh,r2` and target to either `r1` or `r2` in the `runs-on:` label later on like `runs-on: [actuated-2cpu-8gb, r2]`
 * `SAN` - use this option if autodetecting the host's IP address is not working properly, add `SAN=$(curl -sfSL https://checkip.amazonaws.com)` as an extra environment variable
+* `EXTERNAL_TLS=true` - use this when a local proxy such as [Tailscale Funnel](#using-tailscale-funnel) provides HTTPS for the agent. The installer skips the certificate request, binds the agent to `127.0.0.1:8081` and registers the public hostname you specify in `SAN`.
 
 Storage configuration:
 
@@ -71,6 +72,34 @@ Notes on Autoenrolled Agent lifecycle:
 * Any Autoenrolled agent that has been offline for 15 minutes will be removed automatically.
 
 The Actuated Dashboard has instructions for installing the CLI.
+
+### Using Tailscale Funnel
+
+[Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel) can be used to connect agents on private networks to Actuated. Tailscale sets up a secure, public address for each agent, so you don’t need to change your router settings.
+
+Before you start, make sure the machine that will run the Actuated agent is connected to your Tailscale network (tailnet). If it hasn't joined yet, [install Tailscale](https://tailscale.com/docs/install/linux), run `sudo tailscale up` and open the link it prints to sign in.
+
+Your tailnet must have MagicDNS and HTTPS certificates enabled. You may need a tailnet administrator to approve Funnel.
+
+Check that port 443 is free in both Tailscale Serve and Funnel on this machine. Enabling Funnel on a port used by Serve can make a private service public.
+
+Set `LICENSE` and `TOKEN` as described above, then run the installer with `EXTERNAL_TLS=true` and `SAN` set to the machine’s Tailscale hostname.
+
+```bash
+# Get the agent host's Tailscale DNS name.
+FQDN=$(tailscale status --json | python3 -c \
+  'import json, sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))')
+
+curl -LSsf https://get.actuated.com | LICENSE="$LICENSE" \
+  TOKEN="$TOKEN" HOME="/root" \
+  EXTERNAL_TLS=true SAN="$FQDN" sudo -E bash -
+
+sudo tailscale funnel --bg 8081
+```
+
+If prompted, follow the link to enable Funnel. The agent API is now publicly accessible over HTTPS. Actuated uses the agent's token to authenticate requests.
+
+Run `actuated-cli runners YOUR_ORG` to check that the agent is online. It can take up to 10 minutes for the new DNS records to become available.
 
 ## Manual Enrollment
 
