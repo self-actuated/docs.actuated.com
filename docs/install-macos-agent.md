@@ -79,11 +79,13 @@ There are two options for enrolling the host:
 
 === "Automatic enrollment"
 
-    Use the controller details and enrolment token supplied after account approval:
+    Use the controller URL and Account API Token from your approval email.
+    Set `ACTUATED_CONTROLLER` to that controller URL and `ACTUATED_ENROLL_TOKEN`
+    to your Account API Token (the same credential called `TOKEN` by the Linux installer):
 
     ```bash
     export ACTUATED_CONTROLLER="https://controller.example.com"
-    export ACTUATED_ENROLL_TOKEN="..."
+    export ACTUATED_ENROLL_TOKEN="<Account API Token from your approval email>"
     export ACTUATED_AGENT_URL="https://mac-agent.example.com"
 
     ~/.actuated/bin/agent autoenroll
