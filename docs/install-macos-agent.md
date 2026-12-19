@@ -3,6 +3,10 @@
 This guide installs the native agent on an Apple Silicon Mac, prepares its
 base image, connects the host to Actuated, and runs a test job.
 
+Before installing, complete checkout, install the GitHub App, and
+[request approval for your organisation or personal account](register.md#request-approval).
+Use the automatic enrolment option below once your account is approved.
+
 ## Installation
 
 ### 1. Prepare the host
@@ -75,7 +79,7 @@ There are two options for enrolling the host:
 
 === "Automatic enrollment"
 
-    Use the controller details supplied during onboarding:
+    Use the controller details and enrolment token supplied after account approval:
 
     ```bash
     export ACTUATED_CONTROLLER="https://controller.example.com"

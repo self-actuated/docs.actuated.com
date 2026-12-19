@@ -11,8 +11,8 @@ actuated is split into three parts:
 
 All we need you to do is to install our agent on one or more servers, then we take care of the rest. We'll even be able to tell you if your server goes offline for any reason.
 
-!!! info "Have you registered your organisation yet?"
-    Before you can add an agent, you or your GitHub organisation admin will need to install the: [Actuated GitHub App](https://docs.actuated.com/register/#install-the-github-app).
+!!! info "Has your GitHub account been approved?"
+    Before adding an agent, complete checkout, install the [Actuated GitHub App](register.md#install-the-github-app), and [email us your organisation or personal account name for approval](register.md#request-approval).
 
 ### Pick your Actuated Servers
 
@@ -26,7 +26,7 @@ If you missed it in the "Provision a Server" page, we recommend you use Ubuntu 2
 
 ## Auto Enrollment
 
-You'll need to obtain an *Account API Token* to install your agents using this approach.
+Use the *Account API Token* supplied after [account approval](register.md#request-approval) to install and automatically enrol your agents. You do not need to send us an enrolment YAML file.
 
 The token must permit the GitHub owners whose repositories will use the agent. Its owner list is copied into the agent's enrolment record. If that list changes, re-enrol the agent to update its permitted owners.
 
@@ -78,7 +78,7 @@ sudo rm /root/actuated-install.env
 
 Minimum configuration:
 
-* `TOKEN` - your Account API Token - reach out to us and we'll generate one for you
+* `TOKEN` - the Account API Token supplied after account approval
 * `LICENSE` - the key you received when you [purchased an actuated subscription](https://actuated.com/pricing)
 * `HOME` - use `/root` for the root-run installer above, including when provisioning with cloud-init/userdata.
 

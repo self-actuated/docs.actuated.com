@@ -1,57 +1,55 @@
-# Register your GitHub Organisation
+# Register your GitHub account
 
-Actuated is a managed service, where you plug in your own servers, and we do everything else needed to create and manage self-hosted runners for your GitHub Actions.
+Use Actuated with a GitHub organisation or personal account. After checkout,
+install the GitHub App and email us for account approval. Agent enrolment is
+automatic once your account is approved.
 
-Plans are paid monthly, without any minimum commitment.
+![Checkout, install the GitHub App, email your GitHub account name for one-time approval, then install and automatically enrol your agent.](images/onboarding-steps.svg)
 
 ## What you'll need
 
-* A GitHub organisation
-* One or more public or private repositories hosted in the organisation
-* Administrative access to install the actuated GitHub App
-* A company credit-card to pay for your subscription
-* One or more bare-metal servers (we'll recommend the best fit for you during onboarding)
+* A GitHub organisation or personal account with repositories to build.
+* Permission to install the Actuated GitHub App on that account.
+* A Linux server or an Apple Silicon Mac for your runners.
 
-## We'll guide you through the process
+## Choose your subscription
 
-![Onboarding steps](/images/onboarding-steps.png)
-
-> We'll walk you through the onboarding process and answer all your questions, so that you can be up and running straight away.
-
-We've now run over 245,000 VMs for commercial teams, and there's very little for you to do to get started, in most cases, we've seen a 2-3x speed up for `x86_64` builds by switching one line in a workflow: `runs-on: actuated-4cpu-16gb`. For `Arm` builds, native hardware makes a night and day difference.
-
-## Book a call with us
-
-Some engineers hate talking to sales people. You're not alone, and this is not a sales call, or with sales people. Our pricing is public, and paid month to month by corporate card.
-
-The purpose of a call is to understand your goals, and help you pick the best server hardware, hosting company, and subscription plan for your usage.
-
-Before the call, generate a usage report with our open-source [actions-usage tool](https://github.com/self-actuated/actions-usage) for at least 7 days, and either send it over via email or share it with us on the call. It'll help us make a better recommendation.
-
-[Talk to us](https://forms.gle/8XmpTTWXbZwWkfqT6)
+[Choose a plan and check out](https://actuated.com/pricing/). Keep the licence
+key from your purchase email for the agent installation.
 
 ## Install the GitHub App
 
-An administrator from your GitHub organisation will need to install the actuated GitHub App. [GitHub Apps](https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/about-creating-github-apps) provide fine-grained access controls for third-parties integrating with GitHub.
+Read the [Actuated EULA](https://github.com/self-actuated/actuated/blob/master/EULA.md)
+before installing the app or running the agent.
 
-Learn more in the [FAQ](faq.md). 
+1. Open the [Actuated GitHub App](https://github.com/apps/self-actuated) and click **Install**.
+2. Select your **organisation or personal account**.
+3. Choose all repositories or the specific repositories you want to use with Actuated.
+4. Confirm the installation. Repeat for each GitHub account you want to use.
 
-!!! info "End User License Agreement (EULA)"
-    Make sure you've read the [Actuated EULA](https://github.com/self-actuated/actuated/blob/master/EULA.md) before registering your organisation with the actuated GitHub App.
+You can change repository access later in the installed app's settings on GitHub.
 
-1. Click on the [Actuated GitHub App](https://github.com/apps/self-actuated)
-2. Click **Install app**
-3. Select the organisation you want to install the Actuated app to
-4. Install the app on all repositories or select repositories
+## Request approval
 
-    ![Install GitHub app](/images/install_github_app.png)
+After checkout and app installation, email [contact@openfaas.com](mailto:contact@openfaas.com)
+with your **GitHub organisation name or personal account name**. Include each
+account you want to use, and identify the subscription if it was purchased
+using a different email address.
 
-5. Once installed you will will see the permissions and other configuration options for the Actuated GitHub App on your selected account. If you have multiple organisations, you will need to authorise each one.
+We'll confirm approval and provide the Account API Token for automatic enrolment.
+This is the one manual approval step; you do not need to send us an enrolment
+YAML file for each server.
 
-To remove or update the Actuated GitHub app, navigate to "Settings" for your organisation and click on "GitHub Apps" in the left sidebar. Select the Actuated from the list and click "Configure".
+## Install your agents
 
-## Next steps
+Once approved, follow the installation guide for your hosts:
 
-Now that you've installed the GitHub App, and picked a subscription plan:
+* [Linux: install and automatically enrol an agent](install-agent.md#auto-enrollment).
+* [macOS: prepare your base image and automatically enrol the agent](install-macos-agent.md).
 
-* [Provision a server](/provision-server)
+Then [run your first test build](test-build.md).
+
+## Book a call with us
+
+A call is optional. If you would like help choosing hardware or sizing your
+runners, [talk to us](https://forms.gle/8XmpTTWXbZwWkfqT6).

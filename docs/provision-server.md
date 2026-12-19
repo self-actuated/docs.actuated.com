@@ -37,7 +37,7 @@ Hetzner machines come with a "rescue" system, use it to install Ubuntu 22.04, 24
 ## Our research on servers for actuated
 
 !!! tip "Want us to recommend a server?"
-    There's a lot of options when it comes to picking a server. On the onboarding call, we can help you find a match for your performance requirements, budget, and vendor preferences.
+    If you would like a recommendation, [book an optional call](register.md#book-a-call-with-us). We can help you choose a server for your performance requirements, budget, and vendor preferences.
 
 ### Intel/AMD
 
