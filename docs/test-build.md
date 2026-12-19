@@ -101,7 +101,7 @@ Note that if you're running on an Arm server, You'll adapt the prefix of `runs-o
 
     In GitHub, the single-use runner appears under the repository’s **Settings → Actions → Runners** while the job runs, whether the repository belongs to an organisation or personal account.
 
-    In the [Actuated Dashboard](https://dashboard.actuated.com), select the repository owner: your organisation name or personal GitHub username. Some views label this selector as an organisation. The build queue and usage reports cover that account’s repositories; the Runners page shows enrolled hosts rather than the short-lived GitHub runner registrations.
+    The [Actuated Dashboard](https://dashboard.actuated.com) shows enrolled hosts, today’s build summary, and the build queue. The summary and queue include all approved accounts you can access. In Insights, select your organisation name or personal GitHub username to see that account’s repositories; some views label this selector as an organisation.
 
 3. If you're curious
 
