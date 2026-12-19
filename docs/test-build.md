@@ -1,6 +1,6 @@
 # Run a test build
 
-Now that you've [registered your GitHub organisation](/register), [created a server](/provision-server), and [configured the agent](/install-agent), you're ready for a test build.
+Now that you've [registered your GitHub account](/register), [created a server](/provision-server), and [configured the agent](/install-agent), you're ready for a test build.
 
 We recommend you run the following build without changes to confirm that everything is working as expected. After that, you can modify an existing build and start using actuated for your team.
 

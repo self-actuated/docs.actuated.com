@@ -94,7 +94,7 @@ nav:
       - Roadmap: roadmap.md
       - Contact us: contact.md
   - Onboarding:
-      - Register your GitHub Organisation: register.md
+      - Register your GitHub account: register.md
       - Provision a Server: provision-server.md
       - Install the Linux Agent: install-agent.md
       - Install the macOS Agent:
