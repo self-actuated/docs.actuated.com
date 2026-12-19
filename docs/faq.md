@@ -301,7 +301,7 @@ Read more: [Configuring OpenID Connect in Amazon Web Services](https://docs.gith
 
 ## Comparison to other solutions
 
-Feel free [to book a call with us](register) if you'd like to understand this comparison in more detail.
+Feel free [to book a call with us](register.md#book-a-call-with-us) if you'd like to understand this comparison in more detail.
 
 | Solution                     | Isolated VM          | Speed       | Efficient spread of jobs | Safely build public repos? | 64-bit Arm support | Maintenance required      | Cost                      |
 |------------------------------|----------------------|-------------|--------------------------|----------------------------|---------------|---------------------------|---------------------------|

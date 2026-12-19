@@ -36,7 +36,10 @@ with your **GitHub organisation name or personal account name**. Include each
 account you want to use, and identify the subscription if it was purchased
 using a different email address.
 
-We'll confirm approval and provide the Account API Token for automatic enrolment.
+We'll confirm approval and send your **Account API Token** and **controller URL**.
+For Linux, use the Account API Token as `TOKEN`. For macOS, use the same token
+as `ACTUATED_ENROLL_TOKEN` and the supplied controller URL as `ACTUATED_CONTROLLER`.
+
 This is the one manual approval step; you do not need to send us an enrolment
 YAML file for each server.
 
