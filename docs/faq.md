@@ -127,7 +127,7 @@ GitHub.com's Pro, Team and Enterprise Cloud plans are supported.
 
 [GitHub Enterprise Server (GHES)](https://docs.github.com/en/enterprise-server@3.5/admin/overview/about-github-enterprise-server) is a self-hosted version of GitHub and requires additional onboarding steps. Please reach out to us if you're interested in using actuated with your installation of GHES.
 
-## What kind of access is required to my GitHub Organisation?
+## What kind of access is required to my GitHub account? { #what-kind-of-access-is-required-to-my-github-organisation }
 
 GitHub Apps provide fine-grained privileges, access control, and event data.
 
@@ -426,8 +426,8 @@ It has both a Software as a Service (SaaS) component ("control plane") aka ("Act
 
 The control-plane of actuated collects and stores the following data in a database hosted and managed by [DigitalOcean LLC](https://www.digitalocean.com/).
 
-* Job events for the organisation where a label of "actuated*" is found, including:
-    * Organisation name
+* Job events for GitHub repositories where a label of "actuated*" is found, including:
+    * GitHub account owner (organisation name or personal username)
     * Repository name
     * Actor name for each job
     * Build name
@@ -459,7 +459,7 @@ The agent exposes a number of metrics in Prometheus format, which are used by th
 * Egress counters - i.e. RX/TX bytes
 * Disk usage counters
 
-Upon cancelling a subscription, a customer may request that their data is deleted. In addition, they can uninstall the GitHub App from their organisation, and deactivate the GitHub OAuth application used to authenticate to the Actuated Dashboard.
+Upon cancelling a subscription, a customer may request that their data is deleted. In addition, they can uninstall the GitHub App from the organisation or personal account where it was installed, and deactivate the GitHub OAuth application used to authenticate to the Actuated Dashboard.
 
 ### Data security & encryption
 
