@@ -1,5 +1,8 @@
 # Run a test build
 
+This guide runs a Linux job. For macOS, use the
+[test workflow in the macOS guide](install-macos-agent.md#7-run-a-test-job).
+
 Now that you've [registered your GitHub account](/register), [created a server](/provision-server), and [configured the agent](/install-agent), you're ready for a test build.
 
 We recommend you run the following build without changes to confirm that everything is working as expected. After that, you can modify an existing build and start using actuated for your team.
@@ -120,7 +123,8 @@ Note that if you're running on an Arm server, You'll adapt the prefix of `runs-o
     sudo cat /var/log/actuated/*
     ```
 
-Do you have any questions or comments? Feel free to reach out to us over Slack in the `#onboarding` channel.
+For self-service support, email [contact@openfaas.com](mailto:contact@openfaas.com).
+Support is provided on a best-effort basis.
 
 ## Enable actuated for an existing repository
 

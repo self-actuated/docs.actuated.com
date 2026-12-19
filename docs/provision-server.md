@@ -133,10 +133,11 @@ For [Fluent Bit](https://twitter.com/alexellisuk/status/1671455406097326080?s=20
 
 ### Want to talk to us?
 
-Still not sure which option is right for your team? Get in touch with us on the [Actuated Slack](https://self-actuated.slack.com) and we'll help you decide.
+If you would like help choosing hardware, [book an optional call](register.md#book-a-call-with-us).
 
 ## Next steps
 
-Now that you've created a Server or VM with the recommended Operating System, you'll need to install the actuated agent and get in touch with us, to register it.
-
-* [Install the Actuated Agent](/install-agent)
+Once your server is ready and your [GitHub account is approved](register.md#request-approval),
+[install and automatically enrol the Linux agent](install-agent.md#auto-enrollment)
+using the Account API Token from your approval email. No per-server registration
+email or enrolment YAML is needed.
