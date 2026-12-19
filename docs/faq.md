@@ -467,7 +467,7 @@ TLS is enabled on the actuated control plane, the dashboard and on each agent. T
 
 Each customer is responsible for hosting their own Servers and installing appropriate firewalls or access control.
 
-Each Customer Server requires a unique token which is encrypted using public key cryptography, before being shared with OpenFaaS Ltd. This token is used to authenticate the agent to the control plane.
+Each Customer Server requires a unique token which is encrypted using public key cryptography, before being shared with OpenFaaS Ltd. The agent submits these details during automatic enrolment; customers do not need to send the token or an enrolment file manually.
 
 Traffic between the control plane and Customer Server is only made over HTTPS, using TLS encryption and API tokens. In addition, the token required for GitHub Actions is double encrypted with an RSA key pair, so that only the intended agent can decrypt and use it. These tokens are short-lived and expire after 59 minutes.
 
