@@ -1,17 +1,17 @@
 # Actuated Dashboard
 
 The Actuated dashboard is available for approved GitHub organisations and personal accounts.
-For a personal account, select your GitHub username in the account selector. Some
-views label this selector as an organisation. Its reports cover the selected
-account’s repositories. The Runners page shows enrolled hosts rather than the
-short-lived GitHub runner registrations.
+Today's builds and the build queue include all approved accounts you can access.
+Insights and Job Increases have an account selector: choose your organisation name
+or personal GitHub username. Some views label this selector as an organisation.
+The Runners page shows enrolled hosts rather than short-lived GitHub runner registrations.
 
-For each account, you can see:
+The dashboard includes:
 
-* Today's builds so far - a quick picture of today's activity across all enrolled organisations
+* Today's builds so far - today's activity across all accessible accounts
 * Runners - Your build servers and their status
 * Build queue - All builds queued for processing and their status
-* Insights - full build history and usage by organisation, repo and user
+* Insights - build history and usage for a selected account, by repository and user
 * Job Increases - a list of jobs that have increased in duration over 5 minutes, plus a list of the affected jobs that week
 
 Plus:
@@ -21,7 +21,7 @@ Plus:
 
 ## Today's builds so far
 
-On this page, you'll get today's total builds, total build minutes and a break-down on the statuses - to see if you have a majority of successful or unsuccessful builds.
+Across all accessible accounts, you'll get today's total builds, total build minutes and a break-down on the statuses - to see if you have a majority of successful or unsuccessful builds.
 
 ![Today at a glance](/images/today-glance.png)
 > Today's activity at a glance
@@ -44,11 +44,12 @@ Only builds that are queued (not yet in progress), or already in progress will b
 
 ![Build queue](/images/dashboard/build-queue.png)
 
-Find out how many builds are pending or running across your organisation and on which servers.
+Find out how many builds are pending or running across all accessible accounts and on which servers.
 
 ## Insights
 
-Three sets of insights are offered - all at the organisation level, so every repository is taken into account.
+Three sets of insights cover the account selected in that view. Choose an organisation
+name or your personal GitHub username; the reports include its repositories.
 
 You can also switch the time window between 28 days, 14 days, 7 days or today.
 
@@ -56,9 +57,9 @@ The data is contrasted to the previous period to help you identify spikes and po
 
 The data for reports always starts from the last complete day of data, so the last 7 days will start from the previous day.
 
-### Build history and usage by organisation.
+### Build history and usage by account { #build-history-and-usage-by-organisation }
 
-Understand when your builds are running at a higher level - across all of your organisations - in one place.
+Understand when builds run across the repositories owned by the selected account.
 
 ![Total organisation usage](/images/dashboard/org-usage.png)
 
@@ -72,7 +73,7 @@ When viewing usage at a repository-level, you can easily identify anomalies and 
 
 ### Build history per user
 
-![Build history per user of your GitHub organisation](/images/dashboard/user-usage.png)
+![Build history per user for the selected GitHub account](/images/dashboard/user-usage.png)
 
 This is where you get to learn who is trigger the most amount of builds, who may be a little less active for this period and where folks may benefit from additional training due a high failure rate of builds.
 
