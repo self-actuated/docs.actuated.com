@@ -80,7 +80,9 @@ actuated is primarily for software engineering teams who are currently using Git
 * You'll get insights on how to fine-tune the performance of your builds
 * And save a significant amount of money vs. larger hosted runners if you use 10s or 100s of thousands of minutes per month
 
-For GitHub users, a GitHub organisation is required for installation, and runners are attached to individual repositories as required to execute builds.
+For GitHub Actions, you can use a GitHub organisation or personal account.
+[Install the Actuated GitHub App and request account approval](register.md);
+Actuated creates disposable runners for jobs in the repositories you select.
 
 ## Is there a sponsored subscription for Open Source projects?
 
