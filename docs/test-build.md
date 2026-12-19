@@ -99,7 +99,9 @@ Note that if you're running on an Arm server, You'll adapt the prefix of `runs-o
 
 2. Hit commit, and watch the VM boot up.
 
-    You'll be able to see the runners registered for your organisation on the [Actuated Dashboard](https://dashboard.actuated.com) along with the build queue and stats for the current day's builds.
+    In GitHub, the single-use runner appears under the repository’s **Settings → Actions → Runners** while the job runs, whether the repository belongs to an organisation or personal account.
+
+    In the [Actuated Dashboard](https://dashboard.actuated.com), select the repository owner: your organisation name or personal GitHub username. Some views label this selector as an organisation. The build queue and usage reports cover that account’s repositories; the Runners page shows enrolled hosts rather than the short-lived GitHub runner registrations.
 
 3. If you're curious
 
