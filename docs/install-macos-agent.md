@@ -85,11 +85,18 @@ There are two options for enrolling the host:
 
     ```bash
     export ACTUATED_CONTROLLER="https://controller.example.com"
-    export ACTUATED_ENROLL_TOKEN="<Account API Token from your approval email>"
     export ACTUATED_AGENT_URL="https://mac-agent.example.com"
 
+    printf 'Account API Token: '
+    read -r -s ACTUATED_ENROLL_TOKEN
+    printf '\n'
+    export ACTUATED_ENROLL_TOKEN
     ~/.actuated/bin/agent autoenroll
+    unset ACTUATED_ENROLL_TOKEN
     ```
+
+    Enter your Account API Token at the prompt. It is read without echo, kept
+    out of command history, and removed from the shell environment after enrolment.
 
     `ACTUATED_AGENT_URL` is the public HTTPS endpoint where the Actuated
     control plane will reach this agent. Use the externally reachable URL
