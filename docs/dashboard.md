@@ -1,8 +1,12 @@
 # Actuated Dashboard
 
-The actuated dashboard is available to customers for their enrolled organisations.
+The Actuated dashboard is available for approved GitHub organisations and personal accounts.
+For a personal account, select your GitHub username in the account selector. Some
+views label this selector as an organisation. Its reports cover the selected
+account’s repositories. The Runners page shows enrolled hosts rather than the
+short-lived GitHub runner registrations.
 
-For each organisation, you can see:
+For each account, you can see:
 
 * Today's builds so far - a quick picture of today's activity across all enrolled organisations
 * Runners - Your build servers and their status

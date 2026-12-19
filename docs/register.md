@@ -4,7 +4,10 @@ Use Actuated with a GitHub organisation or personal account. After checkout,
 install the GitHub App and email us for account approval. Agent enrolment is
 automatic once your account is approved.
 
-![Checkout, install the GitHub App, email your GitHub account name for one-time approval, then install and automatically enrol your agent.](images/onboarding-steps.svg)
+<picture>
+  <source media="(max-width: 600px)" srcset="/images/onboarding-steps-mobile.svg">
+  <img src="/images/onboarding-steps.svg" alt="Checkout, install the GitHub App, email your GitHub account name for one-time approval, then install and automatically enrol your agent.">
+</picture>
 
 ## What you'll need
 
@@ -50,7 +53,8 @@ Once approved, follow the installation guide for your hosts:
 * [Linux: install and automatically enrol an agent](install-agent.md#auto-enrollment).
 * [macOS: prepare your base image and automatically enrol the agent](install-macos-agent.md).
 
-Then [run your first test build](test-build.md).
+Then [run a Linux test build](test-build.md), or use the
+[test workflow in the macOS guide](install-macos-agent.md#7-run-a-test-job).
 
 ## Book a call with us
 

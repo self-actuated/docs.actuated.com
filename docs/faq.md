@@ -6,7 +6,7 @@ Actuated has three main parts:
 
 1. An agent installed on your Linux server or Apple Silicon Mac, which launches a fresh VM for each job.
 2. A base image for the job VMs. Actuated supplies the Linux images; you prepare the macOS image using the agent's base-image tools.
-3. A multi-tenant control plane operated by OpenFaaS Ltd, which schedules jobs and registers single-use runners with your GitHub organisation.
+3. A multi-tenant control plane operated by OpenFaaS Ltd, which schedules jobs and registers single-use runners with the repository running each job.
 
 Each VM runs one job and is removed afterwards. Linux jobs use microVMs; macOS jobs use Apple's Virtualization framework.
 
@@ -16,7 +16,12 @@ Each VM runs one job and is removed afterwards. Linux jobs use microVMs; macOS j
 
 The official GitHub Actions runner registers using a short-lived registration token. The control plane encrypts that token with the intended agent's public key before sending it to the agent.
 
-Learn more: [Self-hosted GitHub Actions API](https://docs.github.com/en/rest/actions/self-hosted-runners#create-a-registration-token-for-an-organization)
+Actuated registers runners at repository scope for both organisation-owned and
+personal repositories. In GitHub, check the repository’s **Settings → Actions →
+Runners** while a job is running. A personal account does not need an organisation
+runner pool.
+
+Learn more: [Repository self-hosted runners API](https://docs.github.com/en/rest/actions/self-hosted-runners#create-a-registration-token-for-a-repository)
 
 ## Is Windows or macOS supported?
 
