@@ -10,7 +10,7 @@ You can run the cache on every actuated server for the speed of communicating ov
 
 ## Install an S3-compatible server
 
-There are a few popular options when it comes to self-hosting S3, including [Seaweedfs](https://github.com/seaweedfs/seaweedfs) (Apache-2.0) and [Minio](https://min.io/) (AGPLv3).
+There are a few popular options when it comes to self-hosting S3, including [Seaweedfs](https://github.com/seaweedfs/seaweedfs) (Apache-2.0) and [RustFS](https://github.com/rustfs/rustfs) (Apache-2.0).
 
 This guide will cover the setup of Seaweedfs but any S3 compatible service will work in a very similar way: install the service, set its storage location, and bind it only the IP address of the actuated microVM bridge.
 
