@@ -86,6 +86,10 @@ The setup `Setup Golang caches` uses the [cache action](https://github.com/actio
 
 The `path` parameter is used to set the paths on the runner to cache or restore. The `key` parameter sets the key used when saving the cache. A hash of the go.sum file is used as part of the cache key.
 
+## Share a cache across your own servers
+
+For a shared S3 cache with local copies on Linux runner hosts, follow [Distributed cache](../tasks/distributed-cache.md). Actuated manages the service and TLS; workflows use an S3-compatible action in place of `actions/cache`.
+
 ## Further reading
 
 * Checkout the list of `actions/cache` [examples](https://github.com/actions/cache/blob/main/examples.md) to configure caching for different languages and frameworks.

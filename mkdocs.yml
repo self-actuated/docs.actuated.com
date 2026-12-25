@@ -107,7 +107,7 @@ nav:
     - Setup a Registry Mirror: tasks/registry-mirror.md
     - Debug a job with SSH: tasks/debug-ssh.md
     - Set-up the CLI: tasks/cli.md
-    - Setup self-hosted cache: tasks/local-github-cache.md
+    - Distributed cache: tasks/distributed-cache.md
     - Monitoring: tasks/monitoring.md
     - Troubleshooting: troubleshooting.md
 
