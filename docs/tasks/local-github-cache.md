@@ -1,5 +1,8 @@
 # Task: Run a local GitHub Cache
 
+!!! tip "Managed setup for multiple hosts"
+    Use [Distributed cache](distributed-cache.md) to let Actuated configure the shared S3 service, TLS, credentials, storage limits, and local copies on peers. This page covers the older manual setup. The managed cache uses port **8444**, rather than the port 443 used below.
+
 The cache for GitHub Actions can speed up CI/CD pipelines. Hosted runners are placed close to the cache which means the latency is very low. Self-hosted runners can also make good use of this cache. Just like caching container images on the host in [a registry mirror](/tasks/registry-mirror/), you can also get a speed boost over the hosted cache by running your own cache directly on the host.
 
 To improve cache speeds with Actuated runners you can run a self-hosted S3 server and switch out the official [actions/cache@v3](https://github.com/actions/cache) with [tespkg/actions-cache@v1](https://github.com/tespkg/actions-cache). The tespkg/actions-cache@v1 can target S3 instead of GitHub's proprietary, hosted cache.
