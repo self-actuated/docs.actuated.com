@@ -23,6 +23,8 @@ The first complete restore on a peer fills its local cache. Later restores valid
 * Peers must reach the primary's existing agent endpoint on TCP 443. Its certificate must cover the hostname or IP address used in `peer.url`.
 * Install [arkade](https://github.com/alexellis/arkade) on the primary if it is not already available; setup uses it to download SeaweedFS.
 
+On Arm64 hosts, replace `agent` with `agent-arm64` in every command below, including `sudo agent-arm64 setup-cache` and `sudo agent-arm64 cache status`. The systemd service names are unchanged.
+
 The examples below use the default Firecracker bridge. For cloud-hypervisor or a custom bridge, see [Custom bridge settings](#custom-bridge-settings).
 
 ## 1. Initialise the primary
